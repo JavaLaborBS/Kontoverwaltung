@@ -124,7 +124,9 @@ abstract class Konto {
         BigDecimal neuerStand = kontostand.subtract(geld);
         if (neuerStand.compareTo(rahmen.negate()) < 0) { // .negate gibt den negativen Wert zurück, also -rahmen, also
                                                          // wenn neuerStand kleiner als -rahmen ist, dann wird die
-                                                         // Exception geworfen
+                                                         // Exception geworfen. Wir müssen auch nix vom Rahmen
+                                                         // subtrahieren weil
+                                                         // dieser ja hier schon als negativwert genommen wird
             throw new KontoException("Abheben nicht möglich: Guthaben bzw. Rahmen reicht nicht aus.");
         }
         kontostand = neuerStand;

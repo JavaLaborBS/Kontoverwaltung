@@ -11,9 +11,6 @@ public class Girokonto extends Konto {
 
     @Override
     public void abheben(BigDecimal betrag) {
-        super.pruefeNichtAufgeloest();
-        if (betrag.compareTo(BigDecimal.ONE) < 0)
-            throw new IllegalArgumentException("Betrag darf nicht kleiner als 1 sein!");
         super.abhebenBis(betrag, getUeberziehungsrahmen());
     }
 

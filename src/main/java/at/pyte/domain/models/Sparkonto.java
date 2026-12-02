@@ -31,7 +31,7 @@ public class Sparkonto extends Konto {
 
     @Override
     public void abheben(BigDecimal betrag) {
-        abhebenBis(betrag, BigDecimal.ZERO);
+        abhebenBis(betrag, getUeberziehungsrahmen());
     }
 
     @Override
