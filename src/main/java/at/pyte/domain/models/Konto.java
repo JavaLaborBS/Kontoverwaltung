@@ -7,7 +7,7 @@ import java.math.RoundingMode;
 import at.pyte.domain.enums.Kontoart;
 import at.pyte.exceptions.KontoException;
 
-abstract class Konto {
+public abstract class Konto {
     private final String kontoinhaber;
     private final String bankleitzahl;
     private final String kontonummer;
