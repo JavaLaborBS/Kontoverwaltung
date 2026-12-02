@@ -39,4 +39,10 @@ public class Sparkonto extends Konto {
         return Kontoart.SPAR;
     }
 
+    @Override
+    public void printKonto() {
+        System.out.printf(java.util.Locale.GERMANY, "%s | Nr.: %s | Kontostand: %,.2f €%n",
+                getKontoinhaber(), getKontonummer(), getKontostand());
+    }
+
 }

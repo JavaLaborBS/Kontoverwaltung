@@ -18,4 +18,10 @@ public class Girokonto extends Konto {
     public Kontoart getKontoart() {
         return Kontoart.GIRO;
     }
+
+    @Override
+    public void printKonto() {
+        System.out.printf(java.util.Locale.GERMANY, "%s | Nr.: %s | Kontostand: %,.2f €%n",
+                getKontoinhaber(), getKontonummer(), getKontostand());
+    }
 }

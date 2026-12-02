@@ -164,4 +164,6 @@ public abstract class Konto {
     }
 
     public abstract Kontoart getKontoart();
+
+    public abstract void printKonto();
 }
