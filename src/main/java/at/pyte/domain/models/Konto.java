@@ -2,8 +2,7 @@ package at.pyte.domain.models;
 
 import java.math.BigDecimal;
 import java.util.Locale;
-import java.util.Random;
-import java.util.random.RandomGenerator;
+import java.math.RoundingMode;
 
 import at.pyte.domain.enums.Kontoart;
 import at.pyte.exceptions.KontoException;
@@ -17,7 +16,8 @@ abstract class Konto {
     private BigDecimal kontofuehrungsgebuehr;
     private boolean aufgeloest;
 
-    public Konto(String kontoinhaber, String bankleitzahl, String kontonummer, BigDecimal kontostand) {
+    protected Konto(String kontoinhaber, String bankleitzahl, String kontonummer, BigDecimal kontostand,
+            BigDecimal ueberziehungsrahmen, BigDecimal kontofuehrungsgebuehr) {
 
         if (kontoinhaber == null || kontoinhaber.isEmpty()) {
             throw new IllegalArgumentException("Kontoinhaber darf nicht leer sein.");
@@ -33,8 +33,8 @@ abstract class Konto {
         this.bankleitzahl = bankleitzahl;
         this.kontonummer = kontonummer;
         this.kontostand = kontostand;
-        this.ueberziehungsrahmen = BigDecimal.valueOf(500);
-        this.kontofuehrungsgebuehr = BigDecimal.TEN; // 10 Euro im Monat
+        this.ueberziehungsrahmen = this.geldbetrag(ueberziehungsrahmen);
+        this.kontofuehrungsgebuehr = this.geldbetrag(kontofuehrungsgebuehr); // 10 Euro im Monat
         this.aufgeloest = false;
     }
 
@@ -89,7 +89,29 @@ abstract class Konto {
 
     // Methoden
 
-    private void pruefeNichtAufgeloest() {
+    // Prüft, ob der Betrag positiv ist und gibt ihn zurück
+    protected static BigDecimal positiverBetrag(BigDecimal betrag) {
+        BigDecimal geld = geldbetrag(betrag);
+        if (geld.compareTo(BigDecimal.ZERO) <= 0) { // Wenn geld kleiner 0
+            throw new IllegalArgumentException("Der Betrag muss größer als 0 sein.");
+        }
+        return geld;
+    }
+
+    // Wandelt den Betrag in einen BigDecimal um und prüft, ob er höchstens zwei
+    // Nachkommastellen hat
+    protected static BigDecimal geldbetrag(BigDecimal betrag) {
+        if (betrag == null) {
+            throw new IllegalArgumentException("Ein Betrag ist erforderlich.");
+        }
+        try {
+            return betrag.setScale(2, RoundingMode.UNNECESSARY);
+        } catch (ArithmeticException e) {
+            throw new IllegalArgumentException("Beträge dürfen höchstens zwei Nachkommastellen haben.", e);
+        }
+    }
+
+    protected void pruefeNichtAufgeloest() {
         if (aufgeloest) {
             throw new KontoException("Das Konto ist bereits aufgelöst.");
         }
@@ -112,16 +134,20 @@ abstract class Konto {
         einzahlen(decimalBetrag);
     }
 
-    public void abheben(BigDecimal betrag) {
-        pruefeNichtAufgeloest();
-        if (betrag.compareTo(BigDecimal.ONE) < 0) {
-            throw new IllegalArgumentException("Betrag darf nicht kleiner als 1 sein!");
-        }
-        if (betrag.compareTo(kontostand) > -1) {
-            throw new KontoException("Kontostand reicht nicht aus, um den Betrag abzuheben!");
-        }
+    public abstract void abheben(BigDecimal betrag);
 
-        this.kontostand = this.kontostand.subtract(betrag);
+    // Prüft, ob abheben mit übergebenem Rahmen möglich ist, und zieht den Betrag
+    // ab, wenn möglich, wirft sonst exception
+    protected final void abhebenBis(BigDecimal betrag, BigDecimal rahmen) {
+        BigDecimal geld = positiverBetrag(betrag);
+        pruefeNichtAufgeloest();
+        BigDecimal neuerStand = kontostand.subtract(geld);
+        if (neuerStand.compareTo(rahmen.negate()) < 0) { // .negate gibt den negativen Wert zurück, also -rahmen, also
+                                                         // wenn neuerStand kleiner als -rahmen ist, dann wird die
+                                                         // Exception geworfen
+            throw new KontoException("Abheben nicht möglich: Guthaben bzw. Rahmen reicht nicht aus.");
+        }
+        kontostand = neuerStand;
     }
 
     public String kontoauszug() {
@@ -154,6 +180,6 @@ abstract class Konto {
         this.aufgeloest = true;
         System.out.println("Konto wurde aufgelöst.");
     }
-    
+
     public abstract Kontoart getKontoart();
 }
