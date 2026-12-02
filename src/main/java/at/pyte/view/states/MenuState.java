@@ -18,12 +18,18 @@ public class MenuState implements IState {
 
     public MenuState() {
         actionMap.put(1, () -> {
-            returnState = new MultiPlayerState();
+            kontoAnlegen();
         });
     }
 
     public IState loop() {
-        printMenu();
+
+        while (true) {
+            printMenu();
+
+            if (returnState != null)
+                return returnState;
+        }
     }
 
     private static void printMenu() {
@@ -63,11 +69,11 @@ public class MenuState implements IState {
 
         while (true) {
             kontoArt = InputHelper.stringInput("Kontoart(Girokonto, Sparkonto, Kreditkonto): ");
-            return switch (kontoArt.toLowerCase().trim()) {
-                case "girokonto" -> Kontoart.GIRO;
-                case "kreditkonto" -> Kontoart.KREDIT;
-                case "sparkonto" -> Kontoart.SPAR;
-                default: break;
+            switch (kontoArt.toLowerCase().trim()) {
+                case "girokonto" -> { return Kontoart.GIRO; }
+                case "kreditkonto" -> { return Kontoart.KREDIT; }
+                case "sparkonto" -> { return Kontoart.SPAR; }
+                default -> System.out.println("Ungültige Eingabe. Bitte Girokonto, Sparkonto oder Kreditkonto eingeben.");
             }
         }
     }
