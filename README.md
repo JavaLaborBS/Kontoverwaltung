@@ -131,4 +131,4 @@ classDiagram
 
 ## 9. Quellen und Hilfsmittel
 
-Keine externen Quellen verwendet.
+Keine externen Quellen verwendet. KI für die Readme mermaid verwendet.
