@@ -27,21 +27,24 @@ public class SelectionState implements IState {
         actionMap.put(1, () -> {
             kontoAnlegen();
         });
+        actionMap.put(2, () -> {
+            printKontenauszüge();
+        });
+        actionMap.put(3, () -> {
+            selectKonto();
+        });
     }
 
     public IState loop() {
 
         while (true) {
             System.out.println("-----------------------");
-            if (konten.size() > 0) {
-                printKonten();
-                int selectedKonto = InputHelper.getIntRange("Konto auswählen:", 0, konten.size());
-                returnState = new KontoState(konten.get(selectedKonto));
-            } else {
-                printMenu();
-                int selectedAction = InputHelper.getIntRange("Aktion: ", 0, 1);
-                handleAction(selectedAction);
-            }
+            printMenu();
+            System.out.println("-----------------------");
+            int selectionRange = (konten.size() > 0) ? actionMap.size() : 1;
+            int selectedAction = InputHelper.getIntRange("Aktion: ", 0, selectionRange);
+            System.out.println("-----------------------");
+            handleAction(selectedAction);
 
             if (returnState != null)
                 return returnState;
@@ -55,19 +58,28 @@ public class SelectionState implements IState {
         }
     }
 
-    private static void printMenu() {
-        System.out.println("Noch keine Konten im System vorhanden");
-        System.out.println("1 - Konto anlegen");
-        System.out.println("0 - Programm beenden");
+    private void printMenu() {
+
+        if (konten.size() > 0) {
+            System.out.println("1 - Konto anlegen");
+            System.out.println("2 - Kontoauszüge aller Konten anzeigen");
+            System.out.println("3 - Konto auswählen");
+            System.out.println("0 - Programm beenden");
+            System.out.println("Gespeicherte Konten:");
+            for (Konto konto : konten) {
+                konto.printKonto();
+            }
+        } else {
+            System.out.println("Keine gespeicherten Konten!");
+            System.out.println("1 - Konto anlegen");
+            System.out.println("0 - Programm beenden");
+        }
     }
 
-    private void printKonten() {
-        int index = 1;
-
-        System.out.println("Gespeicherte Konten: ");
+    private void printKontenauszüge() {
+        System.out.println("Gespeicherte Konten:");
         for (Konto konto : konten) {
-            System.out.print(index + " | ");
-            konto.printKonto();
+            konto.kontoauszug();
         }
     }
 
@@ -111,6 +123,25 @@ public class SelectionState implements IState {
                 default ->
                     System.out.println("Ungültige Eingabe. Bitte Girokonto, Sparkonto oder Kreditkonto eingeben.");
             }
+        }
+    }
+
+    private void selectKonto() {
+
+        String selectedKontonummer = InputHelper.stringInput("Konto auswählen über Kontonummer: ");
+        Konto selectedKonto = null;
+
+        for (Konto konto : konten) {
+            if (konto.getKontonummer().equals(selectedKontonummer)) {
+                selectedKonto = konto;
+                break;
+            }
+        }
+
+        if (selectedKonto != null) {
+            returnState = new KontoState(konten, selectedKonto);
+        } else {
+            System.out.println("Kein Konto mit dieser Kontonummer gefunden.");
         }
     }
 }

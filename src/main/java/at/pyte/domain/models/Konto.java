@@ -163,6 +163,16 @@ public abstract class Konto {
         System.out.println("Konto wurde aufgelöst.");
     }
 
+    public void ueberweisen(Konto zielKonto, BigDecimal betrag) {
+        try {
+            this.abheben(betrag);
+        } catch (KontoException e) {
+            System.out.println("Überweisen fehlgeschlagen! Kontostand bleibt gleich");
+            return;
+        }
+        zielKonto.einzahlen(betrag);
+    }
+
     public abstract Kontoart getKontoart();
 
     public abstract void printKonto();

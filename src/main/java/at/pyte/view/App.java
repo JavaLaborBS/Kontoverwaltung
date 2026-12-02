@@ -16,6 +16,8 @@ public class App {
     }
 
     public void runApp() {
-        currentState = currentState.loop();
+        while (true) {
+            currentState = currentState.loop();
+        }
     }
 }
