@@ -8,12 +8,12 @@ import at.pyte.domain.enums.Kontoart;
 import at.pyte.exceptions.KontoException;
 
 abstract class Konto {
-    private String kontoinhaber;
-    private String bankleitzahl;
+    private final String kontoinhaber;
+    private final String bankleitzahl;
     private final String kontonummer;
     private BigDecimal kontostand;
-    private BigDecimal ueberziehungsrahmen;
-    private BigDecimal kontofuehrungsgebuehr;
+    private final BigDecimal ueberziehungsrahmen;
+    private final BigDecimal kontofuehrungsgebuehr;
     private boolean aufgeloest;
 
     protected Konto(String kontoinhaber, String bankleitzahl, String kontonummer, BigDecimal kontostand,
@@ -33,8 +33,8 @@ abstract class Konto {
         this.bankleitzahl = bankleitzahl;
         this.kontonummer = kontonummer;
         this.kontostand = kontostand;
-        this.ueberziehungsrahmen = this.geldbetrag(ueberziehungsrahmen);
-        this.kontofuehrungsgebuehr = this.geldbetrag(kontofuehrungsgebuehr); // 10 Euro im Monat
+        this.ueberziehungsrahmen = geldbetrag(ueberziehungsrahmen);
+        this.kontofuehrungsgebuehr = geldbetrag(kontofuehrungsgebuehr); // 10 Euro im Monat
         this.aufgeloest = false;
     }
 
@@ -42,18 +42,8 @@ abstract class Konto {
         return kontoinhaber;
     }
 
-    public void setKontoinhaber(String kontoinhaber) {
-        pruefeNichtAufgeloest();
-        this.kontoinhaber = kontoinhaber;
-    }
-
     public String getBankleitzahl() {
         return bankleitzahl;
-    }
-
-    public void setBankleitzahl(String bankleitzahl) {
-        pruefeNichtAufgeloest();
-        this.bankleitzahl = bankleitzahl;
     }
 
     public String getKontonummer() {
@@ -73,18 +63,8 @@ abstract class Konto {
         return ueberziehungsrahmen;
     }
 
-    public void setUeberziehungsrahmen(BigDecimal ueberziehungsrahmen) {
-        pruefeNichtAufgeloest();
-        this.ueberziehungsrahmen = ueberziehungsrahmen;
-    }
-
     public BigDecimal getKontofuehrungsgebuehr() {
         return kontofuehrungsgebuehr;
-    }
-
-    public void setKontofuehrungsgebuehr(BigDecimal kontofuehrungsgebuehr) {
-        pruefeNichtAufgeloest();
-        this.kontofuehrungsgebuehr = kontofuehrungsgebuehr;
     }
 
     // Methoden
