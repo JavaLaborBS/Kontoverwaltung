@@ -1,5 +1,6 @@
 /target
-/codex
-/aws
-/agents
-/.vscode
+.codex
+.aws
+.agents
+.vscode
+.github
