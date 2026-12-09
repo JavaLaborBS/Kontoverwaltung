@@ -1,134 +1,63 @@
-# Lab 02: Kontoverwaltung (Konsole)
+# Lab 04: Kontoverwaltung mit grafischer Oberfläche
 
 | | |
 |---|---|
 | Name | Auer Alexander |
-| Klasse |2aAPC |
-| Datum | 02.12.2026|
+| Klasse | 2aAPC |
+| Datum | 09.12.2026 |
 
 ## 1. Ziel
 
-Das Programm verwaltet Giro-, Spar- und Kreditkonten über die Konsole. Man kann Konten anlegen, Geld einzahlen, abheben und überweisen.
+JavaFX-Anwendung zum Anlegen und Bedienen von Giro-, Spar- und Kreditkonten. Die Konten werden nicht dauerhaft gespeichert.
 
-## 2. Planung
+Start mit Java 21: `mvn javafx:run` · Tests: `mvn test`
 
-`Konto` speichert gemeinsame Kontodaten und bietet Grundfunktionen. `Girokonto`, `Sparkonto` und `Kreditkonto` setzen die Regeln ihrer Kontoart um. `App` und die States steuern das Konsolenmenü.
+## 2. Aufbau
 
-```mermaid
-classDiagram
-    class Konto {
-        <<abstract>>
-        -String kontoinhaber
-        -String bankleitzahl
-        -String kontonummer
-        -BigDecimal kontostand
-        -BigDecimal ueberziehungsrahmen
-        -BigDecimal kontofuehrungsgebuehr
-        -boolean aufgeloest
-        +einzahlen(BigDecimal betrag)
-        +einzahlen(String betrag)
-        +abheben(BigDecimal betrag)*
-        +kontoauszug() String
-        +aufloesen()
-        +ueberweisen(Konto ziel, BigDecimal betrag)
-        +getKontoart() Kontoart*
-        +printKonto()*
-    }
-    class Girokonto {
-        +abheben(BigDecimal betrag)
-        +getKontoart() Kontoart
-        +printKonto()
-    }
-    class Sparkonto {
-        +abheben(BigDecimal betrag)
-        +zinsenGutschreiben(BigDecimal zinssatz)
-        +getKontoart() Kontoart
-        +printKonto()
-    }
-    class Kreditkonto {
-        +abheben(BigDecimal betrag)
-        +getKontoart() Kontoart
-        +printKonto()
-    }
-    class Kontoart {
-        <<enumeration>>
-        GIRO
-        SPAR
-        KREDIT
-    }
-    class App {
-        -List~Konto~ konten
-        +runApp()
-    }
-    class SelectionState {
-        -List~Konto~ konten
-        +loop() IState
-    }
-    class KontoState {
-        -List~Konto~ konten
-        -Konto selectedKonto
-        +loop() IState
-    }
-    class IState {
-        <<interface>>
-        +loop() IState
-    }
-    Konto <|-- Girokonto
-    Konto <|-- Sparkonto
-    Konto <|-- Kreditkonto
-    Konto --> Kontoart
-    App o-- "0..*" Konto : verwaltet
-    App --> SelectionState : startet
-    SelectionState ..|> IState
-    KontoState ..|> IState
-    SelectionState --> KontoState : öffnet ausgewähltes Konto
-    SelectionState --> "0..*" Konto : erstellt und wählt
-    KontoState --> Konto : bearbeitet
-    KontoState --> "0..*" Konto : Überweisungsziel
-```
+| Klasse | Aufgabe |
+|---|---|
+| `Launcher` / `App` | Start, Kontenliste, Navigation und Menüleiste |
+| `SelectionMenu` | Kontenübersicht und Kontoauswahl |
+| `KontoMenu` | Kontoaktionen und Verlauf |
+| Dialogklassen | Eingaben für Kontoerstellung, Betrag und Überweisung |
+| `Konto` und Unterklassen | Kontodaten, Berechnungen und Geschäftsregeln |
 
-## 3. Regeln der Kontoarten
+## 3. Oberfläche
 
-| Konto | Abheben | Einzahlen | Besonderheit |
-|---|---|---|---|
-| Girokonto | Bis 500 € Überziehung | Ab 1 € | 10 € Kontoführungsgebühr |
-| Sparkonto | Nicht unter 0 € | Ab 1 € | Zinsen können gutgeschrieben werden |
-| Kreditkonto | Bis zum Kreditrahmen | Ab 1 € | Startet mit 0 € Kontostand |
+`HBox` und `VBox` ordnen die Inhalte an, `BorderPane` ergänzt die Menüleiste. Dialoge verwenden `TextField` und `ComboBox`, der Verlauf eine nicht editierbare `TextArea`.
 
-## 4. Umsetzung
+![Kontenübersicht](media/out1.png)
 
-- Überladen: `einzahlen(BigDecimal)` und `einzahlen(String)`.
-- Überschreiben: Jede Kontoart implementiert `abheben()`.
-- Die Konten werden in einer `List<Konto>` gespeichert.
-- Bei einer Überweisung wird zuerst abgehoben und danach eingezahlt.
+![Kontomenü mit Verlauf](media/out2.png)
 
-## 5. Beispielsitzung
+## 4. Ablauf: Überweisung
 
-![Konsolenausgabe – Teil 1](media/out1.png)
+Zielkonto und Betrag im Dialog auswählen und bestätigen. Erfolg erscheint im Verlauf, Fehler als Dialog ohne Änderung der Kontostände. Eigene und aufgelöste Konten sind als Ziel ausgeschlossen.
 
-![Konsolenausgabe – Teil 2](media/out2.png)
+## 5. Fehlerbehandlung
 
-## 6. Tests
+| Eingabe | Reaktion der Anwendung |
+|---|---|
+| Leeres Feld | Hinweis im Eingabedialog, Dialog bleibt offen |
+| Text statt Zahl | Hinweis im Betragsdialog, keine Buchung |
+| Abheben über dem Rahmen | Fehlerdialog, Kontostand bleibt unverändert |
+| Betrag mit Bruchteilen von Cent | Model lehnt die Buchung ab |
+| Auflösen mit Kontostand ungleich 0 € | Fehlerdialog, Konto bleibt aktiv |
 
-| Test | Erwartung | Ergebnis |
-|---|---|---|
-| Abheben über dem Rahmen | Fehler, Stand bleibt gleich | Bestanden |
-| Sparkonto negativ | Fehler, Stand bleibt gleich | Bestanden |
-| Überweisung mit Fehler | Beide Stände bleiben gleich | Bestanden |
-| Auflösen mit Kontostand ungleich 0 | Konto bleibt bestehen | Bestanden |
+## 6. Reflexion
 
-## 7. Reflexion
+1. **Trennung:** Geschäftsregeln bleiben im Model, unabhängig von der Oberfläche.
+2. **Tests:** Model-Tests bleiben für die GUI nutzbar; Exception-Erwartungen wurden angepasst und Fehlerfälle ergänzt.
+3. **Fehlerbehandlung:** Eingabeprüfung und abgefangene Exceptions verhindern Abstürze.
 
-1. Statische Polymorphie: überladene `einzahlen`-Methoden. Dynamische Polymorphie: überschriebene Methoden der Kontoarten.
-2. `Konto` ist abstrakt, weil nur konkrete Kontoarten angelegt werden sollen.
-3. `BigDecimal` rechnet Geldbeträge genauer als `double`.
-
-## 8. Probleme und Lösungen
+## 7. Probleme und Lösungen
 
 | Problem | Lösung |
 |---|---|
-| Geldbeträge genau berechnen | `BigDecimal` verwenden |
+| Ungültige Beträge | `BigDecimal` und Prüfung im Model |
+| Fehler bei Überweisungen | Ziel und Betrag vor dem Abbuchen prüfen, Exceptions an die GUI weitergeben |
+| Konto auflösen | Bestätigung, Prüfung auf 0 € und Rückkehr mit `PauseTransition` |
 
-## 9. Quellen und Hilfsmittel
+## 8. Quellen und Hilfsmittel
 
-Keine externen Quellen verwendet. KI für die Readme mermaid verwendet.
+Aufgabenblatt, JavaFX-Übersicht und eigene Konsolenanwendung aus Lab 02. OpenCode (KI) für GUI, Fehlerbehebung, Tests und README.
