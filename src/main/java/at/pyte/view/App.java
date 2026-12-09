@@ -8,6 +8,7 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.scene.Scene;
 import javafx.scene.Parent;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuBar;
 import javafx.scene.control.MenuItem;
@@ -45,7 +46,22 @@ public class App extends Application {
 
         Menu datei = new Menu("Datei");
         datei.getItems().add(beenden);
-        MenuBar menueleiste = new MenuBar(datei);
+
+        // Für diese kurze Information reicht ein einfacher Alert
+        MenuItem ueber = new MenuItem("Über");
+        ueber.setOnAction(event -> {
+            Alert info = new Alert(Alert.AlertType.INFORMATION);
+            info.initOwner(stage);
+            info.setTitle("Über");
+            info.setHeaderText("Kontoverwaltung");
+            info.setContentText("Verwaltung von Giro-, Spar- und Kreditkonten mit JavaFX.\n"
+                    + "Die Konten werden beim Beenden nicht gespeichert.");
+            info.showAndWait();
+        });
+
+        Menu hilfe = new Menu("Hilfe");
+        hilfe.getItems().add(ueber);
+        MenuBar menueleiste = new MenuBar(datei, hilfe);
 
         // BorderPane zeigt die Menüleiste oben und das jeweilige Menü in der Mitte
         BorderPane layout = new BorderPane();
