@@ -25,6 +25,11 @@ public class SelectionMenu extends HBox {
         Button kontoauszuege = new Button("Kontoauszüge aller Konten anzeigen");
         Button kontoauswaehlen = new Button("Konto auswählen");
 
+        // App öffnet den Eingabedialog
+        kontoAnlegen.setOnAction(event -> {
+            app.showKontoAnlegenDialog();
+        });
+
         VBox buttons = new VBox(10);
         buttons.getChildren().addAll(kontoAnlegen, kontoauszuege, kontoauswaehlen);
 
