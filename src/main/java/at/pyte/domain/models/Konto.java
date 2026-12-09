@@ -32,10 +32,14 @@ public abstract class Konto {
         this.kontoinhaber = kontoinhaber;
         this.bankleitzahl = bankleitzahl;
         this.kontonummer = kontonummer;
-        this.kontostand = kontostand;
+        this.kontostand = geldbetrag(kontostand);
         this.ueberziehungsrahmen = geldbetrag(ueberziehungsrahmen);
         this.kontofuehrungsgebuehr = geldbetrag(kontofuehrungsgebuehr); // 10 Euro im Monat
         this.aufgeloest = false;
+    }
+
+    public boolean isAufgeloest() {
+        return aufgeloest;
     }
 
     public String getKontoinhaber() {
@@ -56,7 +60,7 @@ public abstract class Konto {
 
     public void setKontostand(BigDecimal kontostand) {
         pruefeNichtAufgeloest();
-        this.kontostand = kontostand;
+        this.kontostand = geldbetrag(kontostand);
     }
 
     public BigDecimal getUeberziehungsrahmen() {
@@ -99,13 +103,8 @@ public abstract class Konto {
 
     public void einzahlen(BigDecimal betrag) {
         pruefeNichtAufgeloest();
-        // Darf nicht kleiner 1 sein
-        // was macht compareto? 0 = gleich, 1 = größer, -1 = kleiner
-        if (betrag.compareTo(BigDecimal.ONE) < 0) {
-            throw new IllegalArgumentException("Betrag darf nicht kleiner als 1 sein!");
-        }
-
-        this.kontostand = this.kontostand.add(betrag);
+        BigDecimal geld = positiverBetrag(betrag);
+        this.kontostand = this.kontostand.add(geld);
     }
 
     public void einzahlen(String betrag) {
@@ -151,26 +150,28 @@ public abstract class Konto {
     }
 
     public void aufloesen() {
-        if (aufgeloest) {
-            System.out.println("Konto ist bereits aufgelöst.");
-            return;
-        }
+        pruefeNichtAufgeloest();
         if (this.kontostand.compareTo(BigDecimal.ZERO) != 0) {
-            System.out.println("Auflösen nicht möglich, Kontostand muss erst beglichen werden!");
-            return;
+            throw new KontoException("Auflösen nicht möglich, Kontostand muss erst beglichen werden!");
         }
         this.aufgeloest = true;
-        System.out.println("Konto wurde aufgelöst.");
     }
 
     public void ueberweisen(Konto zielKonto, BigDecimal betrag) {
-        try {
-            this.abheben(betrag);
-        } catch (KontoException e) {
-            System.out.println("Überweisen fehlgeschlagen! Kontostand bleibt gleich");
-            return;
+        // Alle Eingaben und das Ziel prüfen, bevor Geld abgebucht wird
+        pruefeNichtAufgeloest();
+        BigDecimal geld = positiverBetrag(betrag);
+        if (zielKonto == null) {
+            throw new KontoException("Bitte ein Zielkonto auswählen.");
         }
-        zielKonto.einzahlen(betrag);
+        if (zielKonto == this) {
+            throw new KontoException("Das Zielkonto darf nicht das eigene Konto sein.");
+        }
+        zielKonto.pruefeNichtAufgeloest();
+
+        // Abheben prüft den verfügbaren Rahmen vor der Änderung des Kontostands
+        this.abheben(geld);
+        zielKonto.einzahlen(geld);
     }
 
     public abstract Kontoart getKontoart();
