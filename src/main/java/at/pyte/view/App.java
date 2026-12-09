@@ -3,9 +3,16 @@ package at.pyte.view;
 import at.pyte.domain.models.Konto;
 import at.pyte.view.dialogs.KontoAnlegenDialog;
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.scene.Scene;
+import javafx.scene.Parent;
+import javafx.scene.control.Menu;
+import javafx.scene.control.MenuBar;
+import javafx.scene.control.MenuItem;
+import javafx.scene.input.KeyCombination;
+import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
 
 public class App extends Application {
@@ -23,11 +30,28 @@ public class App extends Application {
     }
 
     public void showSelectionMenu() {
-        stage.setScene(new Scene(new SelectionMenu(this, konten), 600, 400));
+        showView(new SelectionMenu(this, konten));
     }
 
     public void showKontoMenu(Konto selectedKonto) {
-        stage.setScene(new Scene(new KontoMenu(this, selectedKonto, konten), 600, 400));
+        showView(new KontoMenu(this, selectedKonto, konten));
+    }
+
+    // Beide Ansichten bekommen dieselbe Menüleiste oberhalb ihres Inhalts
+    private void showView(Parent inhalt) {
+        MenuItem beenden = new MenuItem("Beenden");
+        beenden.setAccelerator(KeyCombination.keyCombination("Ctrl+Q"));
+        beenden.setOnAction(event -> Platform.exit());
+
+        Menu datei = new Menu("Datei");
+        datei.getItems().add(beenden);
+        MenuBar menueleiste = new MenuBar(datei);
+
+        // BorderPane zeigt die Menüleiste oben und das jeweilige Menü in der Mitte
+        BorderPane layout = new BorderPane();
+        layout.setTop(menueleiste);
+        layout.setCenter(inhalt);
+        stage.setScene(new Scene(layout, 600, 400));
     }
 
     public void showKontoAnlegenDialog() {
