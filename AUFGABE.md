@@ -1,155 +1,85 @@
-# Lab 02: Kontoverwaltung (Konsole)
+# Lab 04: Kontoverwaltung mit grafischer Oberfläche
 
 **Dauer:** 2 Einheiten
 
 ## Lernziele
 
-- Du setzt eine Klassenhierarchie mit abstrakter Basisklasse um.
-- Du nutzt **statische Polymorphie** (Überladen) und **dynamische Polymorphie** (Überschreiben).
-- Du verwaltest mehrere Objekte in einer `List`.
-- Du rechnest mit Geldbeträgen korrekt und bedienst die Anwendung über ein Konsolenmenü.
-
-## Hintergrund: Polymorphie
-
-**Statisch (Überladen):** Mehrere Methoden haben denselben Namen und unterschiedliche Parameter. Der Compiler wählt die passende Methode.
-
-```java
-konto.einzahlen(new BigDecimal("50.00"));
-konto.einzahlen("50,00");   // gleiche Methode, anderer Parametertyp
-```
-
-**Dynamisch (Überschreiben):** Eine Variable vom Typ der Basisklasse verweist auf ein Objekt einer Unterklasse. Beim Aufruf entscheidet erst die Laufzeit, welche Version der Methode läuft.
-
-```java
-Konto konto = new Sparkonto(/* ... */);
-konto.abheben(new BigDecimal("20.00"));   // ruft Sparkonto.abheben auf
-```
-
-## Hintergrund: Geld und `double`
-
-Rechne mit Geldbeträgen **nie** mit `double` oder `float`. Probiere es aus:
-
-```java
-System.out.println(0.1 + 0.2);                                       // 0.30000000000000004
-System.out.println(new BigDecimal("0.1").add(new BigDecimal("0.2"))); // 0.3
-```
-
-Verwende `java.math.BigDecimal` und erzeuge Werte aus einem **String**, nie aus einem `double`. Vergleiche mit `compareTo`, nicht mit `equals`.
+- Du bettest die Klassen aus Lab 02 in eine JavaFX-Oberfläche ein.
+- Du trennst Fachlogik (Model) und Oberfläche (View).
+- Du baust ein Formular mit `GridPane`, `ComboBox`, `TextField` und `TextArea`.
+- Du zeigst Fehler der Fachlogik als Dialog an.
 
 ## Aufgabenstellung
 
-### Teil 1: Klassenstruktur und Menü für zwei Konten
+Du erstellst eine neue grafische Anwendung für die Kontoverwaltung. Die Klassen aus Lab 02 verwendest du weiter.
 
-```mermaid
-classDiagram
-    class Konto {
-        <<abstract>>
-        -String kontoinhaber
-        -String bankleitzahl
-        -String kontonummer
-        -BigDecimal kontostand
-        -BigDecimal ueberziehungsrahmen
-        -BigDecimal kontofuehrungsgebuehr
-        +einzahlen(BigDecimal betrag) void
-        +einzahlen(String betrag) void
-        +abheben(BigDecimal betrag) void
-        +kontoauszug() String
-        +aufloesen() void
-        +getKontoart() Kontoart
-    }
-    class Girokonto
-    class Sparkonto {
-        +zinsenGutschreiben(BigDecimal zinssatz) void
-    }
-    class Kreditkonto
-    class Kontoart {
-        <<enumeration>>
-        GIRO
-        SPAR
-        KREDIT
-    }
-    Konto <|-- Girokonto
-    Konto <|-- Sparkonto
-    Konto <|-- Kreditkonto
-    Konto ..> Kontoart
-```
+### Vorbereitung
 
-Die Unterklassen unterscheiden sich im Verhalten:
+1. Kopiere die Klassen `Konto`, `Girokonto`, `Sparkonto`, `Kreditkonto`, `Kontoart` und `KontoException` aus Lab 02 in das Paket `kurs.konto.model` von Lab 04.
+2. Kopiere auch deine Tests aus Lab 02 nach `src/test/java` und führe `mvn test` aus. Alle Tests müssen grün sein, bevor du die Oberfläche baust.
+3. Lege die Oberfläche in das Paket `kurs.konto.gui` und die Startklasse `Launcher` in das Paket `kurs.konto`. Die Vorlage von Lab 03 zeigt dir den Aufbau.
 
-| Konto | Regel für `abheben` | Besonderheit |
-|---|---|---|
-| `Girokonto` | Das Konto darf bis zum Überziehungsrahmen ins Minus gehen. | Kontoführungsgebühr pro Monat |
-| `Sparkonto` | Das Konto darf nie negativ werden. | `zinsenGutschreiben` |
-| `Kreditkonto` | Das Konto darf bis zum Kreditrahmen ins Minus gehen. Einzahlungen dürfen den Kontostand nicht über 0 heben. | Der Kontostand ist normalerweise negativ. |
+Die Oberfläche enthält **keine Berechnungen und keine Regeln**. Sie ruft nur Methoden des Models auf. Löst das Model eine `KontoException` aus, zeigt die Oberfläche die Meldung in einem `Alert` an.
 
-Weitere Regeln:
+### Teil 1: Konten anlegen
 
-- Beträge müssen größer als 0 sein. Sonst wirfst du eine `IllegalArgumentException`.
-- Ist `abheben` nicht möglich, wirfst du eine eigene Exception `KontoException` mit einer verständlichen Meldung.
-- `aufloesen()` funktioniert nur bei einem Kontostand von genau 0. Sonst erscheint die Meldung, dass erst der Kontostand ausgeglichen werden muss.
-- Kontonummer und Bankleitzahl legst du beim Anlegen fest. Eine Kontonummer ist nach dem Anlegen unveränderlich.
-
-Baue ein Konsolenmenü mit `Scanner` für **zwei Konten** (ein Girokonto und ein Sparkonto), das so aussieht:
+Das Fenster hat links ein Formular und rechts ein langes Textfeld, in dem die Anwendung die Ausgaben zeilenweise anzeigt.
 
 ```text
-Welche Aktion möchten Sie durchführen?
-1 - Konto anlegen
-2 - einzahlen
-3 - abheben
-4 - Kontoauszug
-5 - Konto auflösen
-0 - Programm beenden
++-----------------------------------------------------------+
+| Kontoverwaltung                                           |
++-------------------------------+---------------------------+
+| Kontoart        [Girokonto v] | Verlauf                   |
+| Kontonummer     [___________] | +---------------------+   |
+| Kontoinhaber    [___________] | | Konto 10001000      |   |
+| Gebühr / Zinsen [___________] | | angelegt für ...    |   |
+| Kontostand      [___________] | |                     |   |
+|                               | |                     |   |
+| [Konto anlegen]   [Beenden]   | +---------------------+   |
++-------------------------------+---------------------------+
 ```
 
-Beispiel für den Kontoauszug:
+- Die `ComboBox` bietet die drei Kontoarten an.
+- „Konto anlegen“ prüft die Eingaben, legt ein Konto der gewählten Art an und schreibt eine Zeile in den Verlauf.
+- Die Anwendung speichert die Konten nicht dauerhaft. Sie verschwinden beim Schließen.
+- „Beenden“ schließt die Anwendung.
+- Fehlerhafte Eingaben (leere Felder, ungültige Zahl) zeigt die Anwendung in einem `Alert` an. Sie stürzt dabei nicht ab.
 
-```text
-Kontoauszug
---------------------------------------------
-Kontoinhaber:   Magdalena Winkler-Hermaden
-BLZ:            10000
-Kontonummer:    10001000
-Kontoart:       Girokonto
---------------------------------------------
-Kontostand:     25,00 €
-============================================
-```
+### Teil 2: Konten bedienen
 
-Formatiere Beträge mit `String.format(Locale.GERMANY, "%,.2f €", betrag)`.
+Erweitere die Oberfläche um einen Bedienbereich:
 
-### Teil 2: Mehrere Konten und Überweisung
+- Eine `ListView` oder `ComboBox` zeigt alle angelegten Konten.
+- Ein Feld „Betrag“ mit den Buttons **Einzahlen**, **Abheben** und **Kontoauszug**.
+- Eine Auswahl „Zielkonto“ mit dem Button **Überweisen**.
+- Jede Aktion schreibt eine Zeile in den Verlauf.
+- Ein Menü **Datei** enthält **Beenden** (Strg+Q), ein Menü **Hilfe** enthält **Über**.
 
-- Speichere alle Konten in einer `List<Konto>`.
-- Wähle im Menü ein Konto über seine Kontonummer aus.
-- Programmiere die Methode `ueberweisen(Konto ziel, BigDecimal betrag)`. Sie hebt vom eigenen Konto ab und zahlt auf dem Zielkonto ein. Schlägt das Abheben fehl, ändert sich auf dem Zielkonto nichts.
-- Gib im Menü einen Gesamtüberblick über alle Konten aus. Der Aufruf von `kontoauszug()` in einer Schleife über `List<Konto>` ist dein Beispiel für dynamische Polymorphie.
-
-### Tests
-
-Schreibe JUnit-Tests für die Regeln der drei Kontoarten. Mindestens:
-
-- Abheben über dem Überziehungsrahmen schlägt fehl.
-- Ein Sparkonto wird nie negativ.
-- Die Überweisung verändert bei einem Fehler keinen Kontostand.
-- `aufloesen()` bei Kontostand ungleich 0 schlägt fehl.
+Hinweise zu den Steuerelementen findest du in der [JavaFX Übersicht](../materialien/javafx-uebersicht.md).
 
 ### Erweiterungen (freiwillig)
 
-- Erzeuge die Kontonummer automatisch.
-- Speichere eine Liste der Buchungen (`record Buchung(LocalDate datum, String text, BigDecimal betrag)`) und gib sie im Kontoauszug aus.
-- Berechne die Kontoführungsgebühr beim Monatsabschluss.
+- Ein Button **Verlauf speichern** schreibt den Verlauf in eine Textdatei (`FileChooser`).
+- Die ListView färbt Konten mit negativem Kontostand rot.
+- Die Buttons sind deaktiviert, solange kein Konto ausgewählt ist (`disableProperty().bind(...)`).
+
+## Hinweise
+
+- Das Textfeld rechts ist nicht editierbar: `verlauf.setEditable(false)`. Zeilen fügst du mit `verlauf.appendText("...\n")` an.
+- `GridPane` ordnet Elemente in Zeilen und Spalten an: `grid.add(element, spalte, zeile)`.
+- Zahlen aus Textfeldern wandelst du mit `new BigDecimal(text.trim().replace(',', '.'))` um. Fange die `NumberFormatException` ab.
 
 ## Reflexionsfragen für deine README
 
-1. Wo nutzt du in deinem Programm statische, wo dynamische Polymorphie?
-2. Warum ist `Konto` abstrakt?
-3. Warum nimmst du `BigDecimal` statt `double`?
+1. Warum enthält die Oberfläche keine Geschäftsregeln?
+2. Welchen Vorteil bringt es, dass du die Tests aus Lab 02 unverändert wiederverwenden kannst?
+3. Wie stellst du sicher, dass eine fehlerhafte Eingabe das Programm nicht beendet?
 
 ## Checkliste
 
-- [ ] Drei Kontoarten mit unterschiedlichem Verhalten sind umgesetzt.
-- [ ] Beträge sind `BigDecimal`.
-- [ ] Menü, Überweisung und Liste funktionieren.
-- [ ] `mvn test` läuft ohne Fehler.
-- [ ] Die README enthält ein Klassendiagramm, eine Beispielsitzung und die Antworten auf die Reflexionsfragen.
+- [ ] Die Model-Klassen sind kopiert und alle Tests laufen.
+- [ ] Anlegen, Einzahlen, Abheben, Kontoauszug und Überweisen funktionieren in der Oberfläche.
+- [ ] Fehler erscheinen als `Alert`, nicht als Absturz.
+- [ ] Der Verlauf erscheint zeilenweise im Textfeld rechts.
+- [ ] Die README enthält Screenshots der wichtigsten Abläufe und beantwortet die Fragen.
 - [ ] Der letzte Stand ist gepusht.
