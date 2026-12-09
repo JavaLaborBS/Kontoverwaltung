@@ -10,7 +10,7 @@ import javafx.stage.Stage;
 
 public class App extends Application {
 
-    public final ObservableList<Konto> konten = FXCollections.observableArrayList();
+    private final ObservableList<Konto> konten = FXCollections.observableArrayList();
 
     private Stage stage;
 
@@ -22,8 +22,12 @@ public class App extends Application {
         stage.show();
     }
 
-    private void showSelectionMenu() {
+    public void showSelectionMenu() {
         stage.setScene(new Scene(new SelectionMenu(this, konten), 600, 400));
+    }
+
+    public void showKontoMenu(Konto selectedKonto) {
+        stage.setScene(new Scene(new KontoMenu(this, selectedKonto, konten), 600, 400));
     }
 
     public void showKontoAnlegenDialog() {

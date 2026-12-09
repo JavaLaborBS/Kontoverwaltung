@@ -33,9 +33,10 @@ public class SelectionMenu extends HBox {
         VBox buttons = new VBox(10);
         buttons.getChildren().addAll(kontoAnlegen, kontoauszuege, kontoauswaehlen);
 
-        // Kontenliste erstellen
-        ListView<Konto> kontenListe = new ListView<>(konten);
-        kontenListe.setPlaceholder(new Label("Noch keine Konten vorhanden."));
+        // Aufgelöste Konten bleiben gespeichert, werden hier aber ausgeblendet
+        ObservableList<Konto> aktiveKonten = konten.filtered(konto -> !konto.isAufgeloest());
+        ListView<Konto> kontenListe = new ListView<>(aktiveKonten);
+        kontenListe.setPlaceholder(new Label("Keine aktiven Konten vorhanden."));
 
         // Für jede sichtbare Zeile verwendet JavaFX eine Kontoeintrag instanz
         // (ViewModel)
@@ -47,12 +48,12 @@ public class SelectionMenu extends HBox {
                 kontenListe.getSelectionModel().selectedItemProperty().isNull());
 
         // Ohne Konten gibt es auch keine Kontoauszüge
-        kontoauszuege.disableProperty().bind(Bindings.isEmpty(konten));
+        kontoauszuege.disableProperty().bind(Bindings.isEmpty(aktiveKonten));
 
         // Beim Klick das markierte Konto an App übergeben.
         kontoauswaehlen.setOnAction(event -> {
             Konto ausgewaehltesKonto = kontenListe.getSelectionModel().getSelectedItem();
-            // ToDo
+            app.showKontoMenu(ausgewaehltesKonto);
         });
 
         // Rechte Seite mit Überschrift und Liste zusammenbauen
@@ -79,7 +80,7 @@ public class SelectionMenu extends HBox {
                 return;
             }
 
-            setText(konto.getKontoinhaber() + " – " + konto.getKontonummer()
+            setText(konto.getKontoinhaber() + " - " + konto.getKontonummer()
                     + "\n" + konto.getKontoart());
         }
     }
