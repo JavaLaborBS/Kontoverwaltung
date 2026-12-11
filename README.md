@@ -58,6 +58,6 @@ Zielkonto und Betrag im Dialog auswählen und bestätigen. Erfolg erscheint im V
 | Fehler bei Überweisungen | Ziel und Betrag vor dem Abbuchen prüfen, Exceptions an die GUI weitergeben |
 | Konto auflösen | Bestätigung, Prüfung auf 0 € und Rückkehr mit `PauseTransition` |
 
-## 8. Quellen und Hilfsmittel
+## 8. Quellen und Hilfsmittel1
 
 Aufgabenblatt, JavaFX-Übersicht und eigene Konsolenanwendung aus Lab 02. OpenCode (KI) für GUI, Fehlerbehebung, Tests und README.

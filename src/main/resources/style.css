@@ -1,0 +1,82 @@
+.root {
+    -fx-font-family: "SansSerif";
+    -fx-font-size: 13px;
+    -fx-background-color: #f3f6fa;
+    -fx-base: #ffffff;
+    -fx-accent: #2563eb;
+    -fx-focus-color: #2563eb;
+    -fx-faint-focus-color: transparent;
+    -fx-text-base-color: #243247;
+}
+
+.button {
+    -fx-background-color: #2563eb;
+    -fx-text-fill: white;
+    -fx-background-radius: 6;
+    -fx-padding: 9 14;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: #1d4ed8;
+}
+
+.button:focused {
+    -fx-border-color: #172554;
+    -fx-border-radius: 6;
+}
+
+.button:pressed {
+    -fx-background-color: #1e40af;
+}
+
+.button:disabled {
+    -fx-opacity: 0.45;
+}
+
+/* Weiße Inhaltsflächen mit dezentem Rand */
+.text-field, .text-area, .list-view, .combo-box {
+    -fx-background-color: white;
+    -fx-border-color: #d7dfea;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+}
+
+.text-field:focused, .text-area:focused, .list-view:focused, .combo-box:focused {
+    -fx-border-color: #2563eb;
+}
+
+.text-area .content {
+    -fx-background-color: white;
+    -fx-background-radius: 6;
+}
+
+.list-cell {
+    -fx-padding: 10;
+    -fx-background-color: white;
+    -fx-text-fill: #243247;
+}
+
+.list-cell:filled:hover {
+    -fx-background-color: #eff6ff;
+}
+
+.list-cell:filled:selected {
+    -fx-background-color: #2563eb;
+    -fx-text-fill: white;
+}
+
+/* Dezente Menüleiste und Dialoge */
+.menu-bar {
+    -fx-background-color: white;
+    -fx-border-color: transparent transparent #d7dfea transparent;
+    -fx-padding: 4 8;
+}
+
+.menu-item:focused .label {
+    -fx-text-fill: white;
+}
+
+.dialog-pane {
+    -fx-background-color: #f3f6fa;
+}

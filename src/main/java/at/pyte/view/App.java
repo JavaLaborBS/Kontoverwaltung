@@ -38,7 +38,6 @@ public class App extends Application {
         showView(new KontoMenu(this, selectedKonto, konten));
     }
 
-    // Beide Ansichten bekommen dieselbe Menüleiste oberhalb ihres Inhalts
     private void showView(Parent inhalt) {
         MenuItem beenden = new MenuItem("Beenden");
         beenden.setAccelerator(KeyCombination.keyCombination("Ctrl+Q"));
@@ -67,7 +66,11 @@ public class App extends Application {
         BorderPane layout = new BorderPane();
         layout.setTop(menueleiste);
         layout.setCenter(inhalt);
-        stage.setScene(new Scene(layout, 600, 400));
+        Scene scene = new Scene(layout, 600, 300);
+
+        // Die CSS-Datei aus resources für beide Menüs laden
+        scene.getStylesheets().add(App.class.getResource("/style.css").toExternalForm());
+        stage.setScene(scene);
     }
 
     public void showKontoAnlegenDialog() {
