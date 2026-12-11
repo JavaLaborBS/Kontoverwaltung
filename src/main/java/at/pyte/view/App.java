@@ -39,14 +39,16 @@ public class App extends Application {
     }
 
     private void showView(Parent inhalt) {
+        // Menüitem hinzufügen -> beenden
         MenuItem beenden = new MenuItem("Beenden");
         beenden.setAccelerator(KeyCombination.keyCombination("Ctrl+Q"));
         beenden.setOnAction(event -> Platform.exit());
 
+        // Menüitem zum menü datei hinzufügen
         Menu datei = new Menu("Datei");
         datei.getItems().add(beenden);
 
-        // Für diese kurze Information reicht ein einfacher Alert
+        // Für diese kurze Information reicht ein einfacher Alert -> weiteres Menüitem
         MenuItem ueber = new MenuItem("Über");
         ueber.setOnAction(event -> {
             Alert info = new Alert(Alert.AlertType.INFORMATION);
@@ -60,6 +62,7 @@ public class App extends Application {
 
         Menu hilfe = new Menu("Hilfe");
         hilfe.getItems().add(ueber);
+
         MenuBar menueleiste = new MenuBar(datei, hilfe);
 
         // BorderPane zeigt die Menüleiste oben und das jeweilige Menü in der Mitte
